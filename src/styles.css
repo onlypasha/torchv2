@@ -109,7 +109,11 @@ button:active:not(:disabled) { background: #262626; }
 .hud-value { font-variant-numeric: tabular-nums; }
 
 /* Panel terbuka: 640x200. Satu bayangan halus di sini saja, supaya panel
-   terpisah dari desktop di belakangnya. */
+   terpisah dari desktop di belakangnya.
+   Animasi meniru spring v1 (stiffness 240 / damping 25, ~0.44 detik,
+   overshoot tipis): cubic-bezier dengan overshoot, bukan ease-out 200ms
+   yang terasa kaku dan pop. Panel membesar dari bentuk notch
+   (scale kecil, origin tengah atas) dan isinya fade masuk belakangan. */
 .panel {
   width: 640px;
   height: 200px;
@@ -120,17 +124,34 @@ button:active:not(:disabled) { background: #262626; }
   padding: 12px;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(-4px);
+  transform: translateY(-8px) scale(0.62, 0.4);
+  transform-origin: top center;
   visibility: hidden;
-  transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 0s linear 200ms;
+  transition: opacity 320ms ease-out, transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s linear 320ms;
 }
 
 .panel.is-open {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1, 1);
   visibility: visible;
-  transition: opacity 200ms ease-out, transform 200ms ease-out;
+  transition: opacity 280ms ease-out, transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
+/* Isi panel fade + naik sedikit, dengan delay seperti v1 (0.25s, delay 0.08). */
+.panel.is-open .tab-content { animation: tab-in 280ms ease-out 80ms both; }
+@keyframes tab-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Notch tertutup: hover membesar tipis, ditekan mengecil, jadi terasa hidup. */
+#notch-button { transition: transform 160ms ease-out, opacity 160ms ease-out; }
+#notch-button:hover { transform: scale(1.03); }
+#notch-button:active { transform: scale(0.96); }
+
+/* Tombol di dalam panel: umpan balik tekan, bukan cuma hover. */
+.panel button:active:not(:disabled) { transform: scale(0.96); }
+.panel button { transition: background-color 120ms ease-out, transform 120ms ease-out; }
 
 .tabbar {
   display: flex;

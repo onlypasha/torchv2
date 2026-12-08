@@ -84,6 +84,11 @@ async function mountPanels() {
 
 async function openPanel() {
   if (open) return;
+  open = true;
+  // Tampilkan dulu, baru panggil native: nunggu invoke sebelum animasi
+  // bikin klik terasa telat/kaku.
+  showPanel();
+  void mountPanels();
   try {
     // set_notch_hit berlaku di Windows dan Linux: ini yang mematikan
     // click-through (WS_EX_TRANSPARENT) supaya panel bisa diklik. v1
@@ -94,9 +99,6 @@ async function openPanel() {
   } catch {
     // Gagal di native: panel tetap dibuka di webview.
   }
-  open = true;
-  showPanel();
-  void mountPanels();
 }
 
 async function closePanel() {
