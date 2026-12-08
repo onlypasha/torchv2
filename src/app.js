@@ -85,11 +85,12 @@ async function mountPanels() {
 async function openPanel() {
   if (open) return;
   try {
-    if (isLinux) {
-      await invoke("set_notch_hit", { width: PANEL_WIDTH, height: PANEL_HEIGHT, radius: PANEL_RADIUS, clickThrough: false, focus: true });
-    } else {
-      await invoke("set_panel_open", { open: true });
-    }
+    // set_notch_hit berlaku di Windows dan Linux: ini yang mematikan
+    // click-through (WS_EX_TRANSPARENT) supaya panel bisa diklik. v1
+    // memanggilnya di kedua platform; v2 sempat hanya di Linux, jadi di
+    // Windows panel tetap click-through dan tidak bisa dipencet.
+    await invoke("set_notch_hit", { width: PANEL_WIDTH, height: PANEL_HEIGHT, radius: PANEL_RADIUS, clickThrough: false, focus: true });
+    if (!isLinux) await invoke("set_panel_open", { open: true });
   } catch {
     // Gagal di native: panel tetap dibuka di webview.
   }
@@ -103,11 +104,8 @@ async function closePanel() {
   open = false;
   hidePanel();
   try {
-    if (isLinux) {
-      await invoke("set_notch_hit", { width: COLLAPSED_WIDTH, height: COLLAPSED_HEIGHT, radius: COLLAPSED_RADIUS, clickThrough: true });
-    } else {
-      await invoke("set_panel_open", { open: false });
-    }
+    await invoke("set_notch_hit", { width: COLLAPSED_WIDTH, height: COLLAPSED_HEIGHT, radius: COLLAPSED_RADIUS, clickThrough: true });
+    if (!isLinux) await invoke("set_panel_open", { open: false });
   } catch {
     // Panel sudah tertutup di webview.
   }
