@@ -1,0 +1,321 @@
+:root {
+  --cover-accent: #fff;
+  --muted: #b3b3b3;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button:hover:not(:disabled) { background: #1a1a1a; }
+button:active:not(:disabled) { background: #262626; }
+
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.notch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Notch tertutup: 200x34, hitam pekat. */
+#notch-button {
+  width: 200px;
+  height: 34px;
+  border-radius: 14px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#notch-button[hidden] { display: none; }
+
+.notch-clock {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* HUD sementara untuk volume dan kecerahan. */
+.hud {
+  width: 300px;
+  height: 46px;
+  border-radius: 22px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+}
+
+.hud[hidden] { display: none; }
+
+.hud-label { white-space: nowrap; }
+.hud-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #333;
+  overflow: hidden;
+}
+.hud-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+}
+.hud-value { font-variant-numeric: tabular-nums; }
+
+/* Panel terbuka: 640x200. Satu bayangan halus di sini saja, supaya panel
+   terpisah dari desktop di belakangnya. */
+.panel {
+  width: 640px;
+  height: 200px;
+  border-radius: 24px;
+  background: #000;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  padding: 12px;
+  opacity: 0;
+  transform: translateY(-4px);
+  visibility: hidden;
+  transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 0s linear 200ms;
+}
+
+.panel.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+
+.tabbar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.tabbar button {
+  border-radius: 8px;
+  padding: 6px 12px;
+  color: var(--muted);
+}
+
+.tabbar button[aria-selected="true"] {
+  background: var(--cover-accent);
+  color: #000;
+}
+
+.tab-content { height: 148px; }
+
+.tab-panel { height: 100%; }
+.tab-panel[hidden] { display: none; }
+
+.error-box {
+  width: 300px;
+  border-radius: 14px;
+  background: #000;
+  color: #fff;
+  border: 1px solid #666;
+  padding: 12px 16px;
+  margin-top: 8px;
+}
+
+.error-box p { margin: 0 0 8px; }
+.error-box button {
+  border: 1px solid #fff;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
+/* Jendela pengaturan. */
+.settings-view {
+  width: 100%;
+  max-width: 760px;
+  min-height: 100vh;
+  background: #000;
+  color: #fff;
+  padding: 24px;
+}
+
+.settings-view[hidden] { display: none; }
+
+.settings-view h2 { margin: 0 0 8px; }
+.settings-view p { color: var(--muted); }
+
+.settings-view fieldset {
+  border: 1px solid #333;
+  border-radius: 12px;
+  margin: 16px 0;
+  padding: 12px;
+}
+
+.settings-view legend { padding: 0 6px; }
+
+.config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.config-row span { display: flex; flex-direction: column; }
+.config-row small { color: var(--muted); }
+.config-row input { width: 18px; height: 18px; accent-color: #fff; }
+
+.weather-search { display: flex; gap: 8px; margin: 8px 0; }
+.weather-search input {
+  flex: 1;
+  background: #111;
+  color: #fff;
+  border: 1px solid #666;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+}
+.weather-results { list-style: none; margin: 8px 0; padding: 0; }
+.weather-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.config-error { color: #fff; }
+
+.settings-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.settings-footer button {
+  border: 1px solid #fff;
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel { transition: none; }
+}
+
+/* Panel content: scrolls inside the 148px tab area instead of overflowing. */
+.tab-panel { overflow-y: auto; }
+#nook-panel { display: flex; flex-direction: column; gap: 10px; }
+#nook-panel > div { flex: none; }
+
+/* Media: artwork left, text and controls right. */
+.notch-media-main { display: flex; gap: 12px; align-items: flex-start; }
+.notch-media-artwork { width: 64px; height: 64px; border-radius: 8px; background: #1a1a1a; flex: none; }
+.notch-media-title { font-weight: 600; }
+.notch-media-artist, .notch-media-album { color: var(--muted); font-size: 12px; }
+.notch-media-lyric { color: var(--muted); font-size: 12px; min-height: 16px; }
+.notch-media-seek { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.notch-media-seek input[type="range"] { flex: 1; accent-color: #fff; }
+.notch-media-time { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.notch-media-controls { display: flex; gap: 4px; margin-top: 6px; }
+.notch-media-btn { border: 1px solid #333; border-radius: 8px; padding: 4px 10px; }
+.notch-media-btn[aria-pressed="true"] { background: #fff; color: #000; }
+.notch-media-empty { color: var(--muted); padding: 16px 0; }
+
+/* Widgets share one notice style: text first, never color alone. */
+.notch-widget-notice { color: var(--muted); margin: 4px 0; }
+.notch-widget-label { font-weight: 600; }
+.notch-qs-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.notch-qs-field-label { width: 76px; flex: none; }
+.notch-qs-row input[type="range"] { flex: 1; accent-color: #fff; }
+.notch-qs-value { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.notch-qs-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.notch-qs-btn { border: 1px solid #333; border-radius: 8px; padding: 4px 10px; }
+.notch-qs-btn[aria-pressed="true"] { background: #fff; color: #000; }
+
+.notch-metric-lane { margin: 4px 0; }
+.notch-metric-reading { display: flex; justify-content: space-between; }
+.notch-metric-reading small { color: var(--muted); margin-right: 8px; }
+.notch-system-readings progress { width: 100%; height: 6px; accent-color: #fff; }
+
+.calendar-heading { display: flex; justify-content: space-between; align-items: center; }
+.calendar-nav, .calendar-month { border-radius: 8px; padding: 4px 8px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 6px; }
+.calendar-weekday-head { color: var(--muted); font-size: 12px; text-align: center; }
+.calendar-date-button { border-radius: 6px; padding: 3px 0; text-align: center; }
+.calendar-date-button[aria-pressed="true"] { background: #fff; color: #000; }
+.calendar-agenda-empty { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+.notch-pomodoro-time { font-size: 28px; font-variant-numeric: tabular-nums; }
+.notch-pomodoro-modes { display: flex; gap: 4px; flex-wrap: wrap; }
+.notch-pomodoro-mode, .notch-pomodoro-btn { border: 1px solid #333; border-radius: 8px; padding: 4px 10px; }
+.notch-pomodoro-mode[aria-pressed="true"] { background: #fff; color: #000; }
+.notch-pomodoro-actions { display: flex; gap: 4px; margin-top: 6px; }
+.notch-pomodoro-status { color: var(--muted); min-height: 16px; }
+
+.notch-weather-now { display: flex; align-items: baseline; gap: 8px; }
+.notch-weather-temp { font-size: 24px; }
+.notch-weather-condition { color: var(--muted); }
+.notch-weather-hours { display: flex; gap: 12px; margin-top: 6px; }
+.notch-weather-hour { display: flex; flex-direction: column; }
+.notch-weather-hour-label, .notch-weather-hour-temp { font-size: 12px; }
+.notch-weather-hour-label { color: var(--muted); }
+.notch-weather-search { display: flex; gap: 8px; margin: 6px 0; }
+.notch-weather-search input { flex: 1; background: #111; color: #fff; border: 1px solid #666; border-radius: 8px; padding: 6px 8px; font: inherit; }
+.notch-weather-search-btn, .notch-weather-retry, .notch-weather-source { border: 1px solid #333; border-radius: 8px; padding: 4px 10px; }
+.notch-weather-results { list-style: none; margin: 6px 0; padding: 0; }
+.notch-weather-result button { display: block; width: 100%; text-align: left; border-radius: 8px; padding: 6px 8px; }
+
+/* Tray, Sharing, Notifications: plain lists, buttons are real buttons. */
+.tray-add, .sharing-top, .sharing-add-peer { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.tray-add input, .sharing-add-peer input { flex: 1; min-width: 120px; background: #111; color: #fff; border: 1px solid #666; border-radius: 8px; padding: 6px 8px; font: inherit; }
+.tray-add button, .sharing-top button, .sharing-add-peer button, .tray-item-actions button, .sharing-transfer button, .notification-actions button, .notification-item-actions button { border: 1px solid #333; border-radius: 8px; padding: 4px 10px; }
+.tray-list, .sharing-peer-list, .sharing-file-list, .notification-list { list-style: none; margin: 0; padding: 0; }
+.tray-item, .notification-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid #1a1a1a; }
+.tray-item-name, .notification-title { font-weight: 600; }
+.tray-item-detail, .notification-body, .notification-app { color: var(--muted); font-size: 12px; }
+.tray-item-missing { color: #fff; font-size: 12px; }
+.tray-item-actions, .notification-item-actions { margin-left: auto; display: flex; gap: 4px; }
+.tray-status, .sharing-status, .notification-status, .tray-empty, .sharing-peer-empty, .sharing-file-empty, .notification-empty { color: var(--muted); font-size: 12px; }
+.sharing-transfer progress { width: 100%; accent-color: #fff; }

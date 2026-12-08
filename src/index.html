@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TorchV2</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="visually-hidden">
+  <h1>TorchV2</h1>
+</header>
+<main id="notch-app">
+  <div id="notch" class="notch">
+    <button id="notch-button" type="button" aria-label="Buka notch" aria-expanded="false">
+      <span id="clock" class="notch-clock">--:--</span>
+    </button>
+
+    <div id="hud" class="hud" hidden role="status" aria-live="polite">
+      <span id="hud-label" class="hud-label">Volume</span>
+      <span class="hud-track"><span id="hud-fill" class="hud-fill"></span></span>
+      <span id="hud-value" class="hud-value">0%</span>
+    </div>
+
+    <section id="panel" class="panel" aria-label="Panel notch">
+      <div class="tabbar" role="tablist" aria-label="Panel notch">
+        <button type="button" role="tab" id="tab-nook" data-tab="nook" aria-controls="nook-panel" aria-selected="true">Nook</button>
+        <button type="button" role="tab" id="tab-tray" data-tab="tray" aria-controls="tray-panel" aria-selected="false" tabindex="-1">Tray</button>
+        <button type="button" role="tab" id="tab-sharing" data-tab="sharing" aria-controls="sharing-panel" aria-selected="false" tabindex="-1">Sharing</button>
+        <button type="button" role="tab" id="tab-notif" data-tab="notif" aria-controls="notif-panel" aria-selected="false" tabindex="-1">Notif</button>
+      </div>
+      <div class="tab-content">
+        <section id="nook-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-nook" tabindex="0"></section>
+        <section id="tray-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-tray" tabindex="0" hidden></section>
+        <section id="sharing-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-sharing" tabindex="0" hidden></section>
+        <section id="notif-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-notif" tabindex="0" hidden></section>
+      </div>
+    </section>
+
+    <div id="config-error" class="error-box" hidden role="alert">
+      <p>Pengaturan tidak dapat dimuat.</p>
+      <button id="config-retry" type="button">Coba lagi</button>
+    </div>
+  </div>
+</main>
+
+<section id="settings-view" class="settings-view" aria-label="Pengaturan" hidden>
+  <h2>Pengaturan</h2>
+  <p>Pilih fitur yang Anda gunakan. Layanan fitur yang dimatikan tidak dijalankan setelah mulai ulang.</p>
+  <div id="settings-error" class="error-box" hidden role="alert">
+    <p>Pengaturan tidak dapat dimuat.</p>
+    <button id="settings-retry" type="button">Coba lagi</button>
+  </div>
+  <form id="settings-form">
+    <fieldset>
+      <legend>Fitur</legend>
+      <label class="config-row"><span><strong>Media</strong><small>Kontrol musik, sampul album, dan sinkronisasi lirik.</small></span><input type="checkbox" id="feature-media"></label>
+      <label class="config-row"><span><strong>Tray</strong><small>Penampung file, pratinjau, dan deteksi drag ke notch.</small></span><input type="checkbox" id="feature-tray"></label>
+      <label class="config-row"><span><strong>Sharing</strong><small>Kirim file dari Tray melalui LocalSend. Mengaktifkan Tray.</small></span><input type="checkbox" id="feature-sharing"></label>
+      <label class="config-row"><span><strong>Notifikasi</strong><small>Baca notifikasi dan tampilkan di notch.</small></span><input type="checkbox" id="feature-notifications"></label>
+      <label class="config-row"><span><strong>Aktivitas perangkat</strong><small>Indikator charger, jaringan, Bluetooth, dan USB.</small></span><input type="checkbox" id="feature-activity"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Widget Nook</legend>
+      <label class="config-row"><span><strong>Quick Settings</strong></span><input type="checkbox" id="widget-quicksettings"></label>
+      <label class="config-row"><span><strong>Monitor Sistem</strong></span><input type="checkbox" id="widget-sysmon"></label>
+      <label class="config-row"><span><strong>Kalender</strong></span><input type="checkbox" id="widget-calendar"></label>
+      <label class="config-row"><span><strong>Pomodoro</strong></span><input type="checkbox" id="widget-pomodoro"></label>
+      <label class="config-row"><span><strong>Lirik</strong></span><input type="checkbox" id="widget-lyric"></label>
+      <label class="config-row"><span><strong>Cuaca</strong></span><input type="checkbox" id="widget-weather"></label>
+    </fieldset>
+    <fieldset id="weather-fieldset" hidden>
+      <legend>Lokasi cuaca</legend>
+      <p>Lokasi dipilih: <strong id="weather-chosen">Belum diatur</strong></p>
+      <label for="weather-city">Atau cari kota manual</label>
+      <div class="weather-search">
+        <input id="weather-city" type="search" placeholder="Nama kota" minlength="2" maxlength="120">
+        <button id="weather-search-button" type="button">Cari</button>
+      </div>
+      <p id="weather-error" class="config-error" role="alert" hidden></p>
+      <ul id="weather-results" class="weather-results" aria-label="Hasil pencarian kota"></ul>
+      <p><small>Cuaca dan prakiraan Open-Meteo dalam Celsius, diperbarui tiap 15 menit. Simpan pengaturan untuk menerapkan lokasi.</small></p>
+    </fieldset>
+    <div class="settings-footer">
+      <p id="settings-status" role="status"></p>
+      <p id="settings-save-error" class="config-error" role="alert" hidden></p>
+      <button id="settings-save" type="submit" disabled>Simpan dan mulai ulang</button>
+      <button id="settings-close" type="button">Tutup</button>
+    </div>
+  </form>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
