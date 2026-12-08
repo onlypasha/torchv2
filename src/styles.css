@@ -2,6 +2,10 @@
   --cover-accent: #fff;
   --muted: #b3b3b3;
   color-scheme: dark;
+  /* Token easing Emil Kowalski (skills/animate): jangan karang kurva sendiri. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 * { box-sizing: border-box; }
@@ -110,10 +114,13 @@ button:active:not(:disabled) { background: #262626; }
 
 /* Panel terbuka: 640x200. Satu bayangan halus di sini saja, supaya panel
    terpisah dari desktop di belakangnya.
-   Animasi meniru spring v1 (stiffness 240 / damping 25, ~0.44 detik,
-   overshoot tipis): cubic-bezier dengan overshoot, bukan ease-out 200ms
-   yang terasa kaku dan pop. Panel membesar dari bentuk notch
-   (scale kecil, origin tengah atas) dan isinya fade masuk belakangan. */
+   Emil Kowalski (skills/animate, resep Modal): panel muncul dari trigger
+   (notch, origin tengah atas), scale 0.95 + opacity 0, 250ms --ease-out.
+   Satu entrance per container (skills/choreograph): panel yang bergerak,
+   isinya diam — tidak ada lagi animasi konten + delay 80ms di dalam panel,
+   dan tidak ada spring 440ms hasil karangan yang bikin teks penyok saat
+   membuka. Durasi UI di bawah 300ms; pindah tab tidak dianimasikan karena
+   tab itu peer, bukan hierarki. */
 .panel {
   width: 640px;
   height: 200px;
@@ -124,34 +131,30 @@ button:active:not(:disabled) { background: #262626; }
   padding: 12px;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(-8px) scale(0.62, 0.4);
+  transform: translateY(-4px) scale(0.95);
   transform-origin: top center;
   visibility: hidden;
-  transition: opacity 320ms ease-out, transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s linear 320ms;
+  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out), visibility 0s linear 250ms;
 }
 
 .panel.is-open {
   opacity: 1;
-  transform: translateY(0) scale(1, 1);
+  transform: translateY(0) scale(1);
   visibility: visible;
-  transition: opacity 280ms ease-out, transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
 }
 
-/* Isi panel fade + naik sedikit, dengan delay seperti v1 (0.25s, delay 0.08). */
-.panel.is-open .tab-content { animation: tab-in 280ms ease-out 80ms both; }
-@keyframes tab-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Press feedback Emil (resep Button press): 160ms, scale 0.97, dan hover
+   hanya di perangkat yang punya hover beneran. */
+#notch-button { transition: transform 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  #notch-button:hover { transform: scale(1.02); }
 }
-
-/* Notch tertutup: hover membesar tipis, ditekan mengecil, jadi terasa hidup. */
-#notch-button { transition: transform 160ms ease-out, opacity 160ms ease-out; }
-#notch-button:hover { transform: scale(1.03); }
-#notch-button:active { transform: scale(0.96); }
+#notch-button:active { transform: scale(0.97); }
 
 /* Tombol di dalam panel: umpan balik tekan, bukan cuma hover. */
-.panel button:active:not(:disabled) { transform: scale(0.96); }
-.panel button { transition: background-color 120ms ease-out, transform 120ms ease-out; }
+.panel button { transition: background-color 120ms ease-out, transform 160ms var(--ease-out); }
+.panel button:active:not(:disabled) { transform: scale(0.97); }
 
 .tabbar {
   display: flex;
@@ -264,7 +267,9 @@ button:active:not(:disabled) { background: #262626; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel { transition: none; }
+  /* Emil: reduced motion = lebih lembut, bukan nol — opacity tetap, gerakan hilang. */
+  .panel, .panel.is-open { transform: none; transition: opacity 200ms ease-out, visibility 0s linear 200ms; }
+  #notch-button, .panel button { transition: none; }
 }
 
 /* Panel content: scrolls inside the 148px tab area instead of overflowing.
