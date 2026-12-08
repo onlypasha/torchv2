@@ -117,21 +117,9 @@ fn build_window(app: &AppHandle) -> Result<(), String> {
     .map(|_| ())
     .map_err(|e| e.to_string())
 }
-#[derive(serde::Serialize)]
-pub struct RuntimeConfig {
-    #[serde(flatten)]
-    config: Config,
-    #[cfg(target_os = "linux")]
-    platform: &'static str,
-}
-
 #[tauri::command]
-pub fn config_get(app: AppHandle) -> RuntimeConfig {
-    RuntimeConfig {
-        config: load(&app),
-        #[cfg(target_os = "linux")]
-        platform: "linux",
-    }
+pub fn config_get(app: AppHandle) -> Config {
+    load(&app)
 }
 #[tauri::command]
 pub async fn config_open(app: AppHandle) -> Result<(), String> {
@@ -234,9 +222,6 @@ pub fn config_save(
             .and_then(|_| file.sync_all())
             .map_err(|e| e.to_string())?;
     }
-    #[cfg(unix)]
-    std::fs::rename(&temporary, &target).map_err(|e| e.to_string())?;
-    #[cfg(windows)]
     unsafe {
         let wide = |path: &std::path::Path| -> Vec<u16> {
             path.to_string_lossy()

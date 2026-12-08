@@ -35,14 +35,7 @@ pub fn note_brightness(value: i32) {
 }
 
 fn poll() -> Option<i32> {
-    #[cfg(target_os = "windows")]
-    {
-        sysinfo::watch_brightness()
-    }
-    #[cfg(not(target_os = "windows"))]
-    {
-        None
-    }
+    sysinfo::watch_brightness()
 }
 
 pub fn install(app: &AppHandle) {

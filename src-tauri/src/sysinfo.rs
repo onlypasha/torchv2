@@ -63,7 +63,6 @@ fn raw_to_percent(raw: u32, min: u32, max: u32) -> i32 {
     ((offset * 100 + span / 2) / span) as i32
 }
 
-#[cfg(target_os = "windows")]
 mod win {
     use super::*;
     use windows::Win32::Devices::Display::{
@@ -401,44 +400,23 @@ mod win {
 }
 
 pub fn get_stats() -> SystemStats {
-    #[cfg(target_os = "windows")]
-    {
-        let cpu = win::get_cpu_usage();
-        let (mem_pct, mem_used, mem_total) = win::get_memory_info();
-        let (disk_pct, disk_used, disk_total, disk_lbl) = win::get_disk_info();
-        SystemStats {
-            cpu_percent: cpu,
-            mem_percent: mem_pct,
-            mem_used_gb: mem_used,
-            mem_total_gb: mem_total,
-            disk_percent: disk_pct,
-            disk_used_gb: disk_used,
-            disk_total_gb: disk_total,
-            disk_label: disk_lbl,
-        }
-    }
-    #[cfg(not(target_os = "windows"))]
-    {
-        SystemStats {
-            cpu_percent: 15.0,
-            mem_percent: 45.0,
-            mem_used_gb: 7.2,
-            mem_total_gb: 16.0,
-            disk_percent: 50.0,
-            disk_used_gb: 250.0,
-            disk_total_gb: 500.0,
-            disk_label: "Disk".into(),
-        }
+    let cpu = win::get_cpu_usage();
+    let (mem_pct, mem_used, mem_total) = win::get_memory_info();
+    let (disk_pct, disk_used, disk_total, disk_lbl) = win::get_disk_info();
+    SystemStats {
+        cpu_percent: cpu,
+        mem_percent: mem_pct,
+        mem_used_gb: mem_used,
+        mem_total_gb: mem_total,
+        disk_percent: disk_pct,
+        disk_used_gb: disk_used,
+        disk_total_gb: disk_total,
+        disk_label: disk_lbl,
     }
 }
 
 pub fn get_quick_settings() -> QuickSettingsState {
-    let (bri, sup) = {
-        #[cfg(target_os = "windows")]
-        { win::read_brightness() }
-        #[cfg(not(target_os = "windows"))]
-        { (70, true) }
-    };
+    let (bri, sup) = win::read_brightness();
     QuickSettingsState {
         brightness: bri,
         brightness_supported: sup,
@@ -448,13 +426,7 @@ pub fn get_quick_settings() -> QuickSettingsState {
 }
 
 pub fn set_brightness(val: i32) -> Result<(), String> {
-    #[cfg(target_os = "windows")]
-    return win::set_brightness(val);
-    #[cfg(not(target_os = "windows"))]
-    {
-        BRIGHTNESS_LEVEL.store(val.clamp(0, 100), Ordering::Relaxed);
-        Ok(())
-    }
+    win::set_brightness(val)
 }
 
 /// Fast, side-effect-free brightness sample for the HUD watcher.
@@ -464,14 +436,7 @@ pub fn set_brightness(val: i32) -> Result<(), String> {
 /// A panel that only answers DDC simply gets no Fn-key HUD, rather than a
 /// watcher that hammers the monitor bus.
 pub fn watch_brightness() -> Option<i32> {
-    #[cfg(target_os = "windows")]
-    {
-        win::read_lcd().ok()
-    }
-    #[cfg(not(target_os = "windows"))]
-    {
-        None
-    }
+    win::read_lcd().ok()
 }
 
 pub fn toggle_dnd() -> Result<bool, String> {
@@ -479,31 +444,19 @@ pub fn toggle_dnd() -> Result<bool, String> {
 }
 
 pub fn action_lock() -> Result<(), String> {
-    #[cfg(target_os = "windows")]
-    return win::lock_workstation();
-    #[cfg(not(target_os = "windows"))]
-    Ok(())
+    win::lock_workstation()
 }
 
 pub fn action_sleep() -> Result<(), String> {
-    #[cfg(target_os = "windows")]
-    return win::sleep();
-    #[cfg(not(target_os = "windows"))]
-    Ok(())
+    win::sleep()
 }
 
 pub fn action_hibernate() -> Result<(), String> {
-    #[cfg(target_os = "windows")]
-    return win::hibernate();
-    #[cfg(not(target_os = "windows"))]
-    Ok(())
+    win::hibernate()
 }
 
 pub fn action_shutdown() -> Result<(), String> {
-    #[cfg(target_os = "windows")]
-    return win::shutdown();
-    #[cfg(not(target_os = "windows"))]
-    Ok(())
+    win::shutdown()
 }
 
 #[cfg(test)]

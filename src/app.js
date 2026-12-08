@@ -3,10 +3,8 @@ import { invoke, listen } from "./tauri.js";
 const HUD_HOLD_MS = 1600;
 const PANEL_WIDTH = 640;
 const PANEL_HEIGHT = 200;
-const PANEL_RADIUS = 24;
 const COLLAPSED_WIDTH = 200;
 const COLLAPSED_HEIGHT = 34;
-const COLLAPSED_RADIUS = 14;
 
 const TABS = ["nook", "tray", "sharing", "notif"];
 const PANEL_ID = { nook: "nook-panel", tray: "tray-panel", sharing: "sharing-panel", notif: "notif-panel" };
@@ -17,7 +15,6 @@ const $ = (id) => document.getElementById(id);
 const isSettings = new URLSearchParams(window.location.search).has("settings");
 
 let open = false;
-let isLinux = false;
 let activeTab = "nook";
 let config = null;
 let draft = null;
@@ -90,12 +87,9 @@ async function openPanel() {
   showPanel();
   void mountPanels();
   try {
-    // set_notch_hit berlaku di Windows dan Linux: ini yang mematikan
-    // click-through (WS_EX_TRANSPARENT) supaya panel bisa diklik. v1
-    // memanggilnya di kedua platform; v2 sempat hanya di Linux, jadi di
-    // Windows panel tetap click-through dan tidak bisa dipencet.
-    await invoke("set_notch_hit", { width: PANEL_WIDTH, height: PANEL_HEIGHT, radius: PANEL_RADIUS, clickThrough: false, focus: true });
-    if (!isLinux) await invoke("set_panel_open", { open: true });
+    // Mematikan click-through (WS_EX_TRANSPARENT) supaya panel bisa diklik.
+    await invoke("set_notch_hit", { width: PANEL_WIDTH, height: PANEL_HEIGHT, clickThrough: false });
+    await invoke("set_panel_open", { open: true });
   } catch {
     // Gagal di native: panel tetap dibuka di webview.
   }
@@ -106,8 +100,8 @@ async function closePanel() {
   open = false;
   hidePanel();
   try {
-    await invoke("set_notch_hit", { width: COLLAPSED_WIDTH, height: COLLAPSED_HEIGHT, radius: COLLAPSED_RADIUS, clickThrough: true });
-    if (!isLinux) await invoke("set_panel_open", { open: false });
+    await invoke("set_notch_hit", { width: COLLAPSED_WIDTH, height: COLLAPSED_HEIGHT, clickThrough: true });
+    await invoke("set_panel_open", { open: false });
   } catch {
     // Panel sudah tertutup di webview.
   }
@@ -160,9 +154,9 @@ function showHud(kind, level, muted) {
   hudTimer = window.setTimeout(() => { $("hud").hidden = true; }, HUD_HOLD_MS);
 }
 
-async function showMenu(keyboard) {
+async function showMenu() {
   try {
-    await invoke("show_notch_menu", { keyboard });
+    await invoke("show_notch_menu");
   } catch {
     // Menu native tidak tersedia; abaikan.
   }
@@ -171,7 +165,6 @@ async function showMenu(keyboard) {
 async function loadConfig() {
   try {
     config = await invoke("config_get");
-    isLinux = config.platform === "linux";
     $("config-error").hidden = true;
     $("settings-error").hidden = true;
     return true;
@@ -207,7 +200,7 @@ function initNotch() {
   });
   document.addEventListener("contextmenu", (event) => {
     event.preventDefault();
-    void showMenu(false);
+    void showMenu();
   });
   $("config-retry").addEventListener("click", async () => {
     if (await loadConfig()) applyFeatures();
@@ -215,7 +208,7 @@ function initNotch() {
 
   void listen("notch-click-outside", () => { void closePanel(); });
   void listen("notch-press", () => { void openPanel(); });
-  void listen("notch-context", () => { void showMenu(false); });
+  void listen("notch-context", () => { void showMenu(); });
   void listen("hud-volume", (event) => showHud("volume", event.payload.level, event.payload.muted));
   void listen("hud-brightness", (event) => showHud("brightness", event.payload, false));
 

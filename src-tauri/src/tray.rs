@@ -9,7 +9,7 @@ use std::{
     sync::Mutex,
     time::{SystemTime, UNIX_EPOCH},
 };
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
 
 const LIMIT: usize = 128;
 const TEXT_LIMIT: usize = 65_536;
@@ -105,9 +105,6 @@ impl Store {
         drop(file);
         // Windows rename cannot replace an existing destination; MoveFileEx
         // replaces only this app-owned JSON atomically, never user files.
-        #[cfg(unix)]
-        fs::rename(&temporary, &self.path).map_err(|e| e.to_string())?;
-        #[cfg(windows)]
         unsafe {
             windows::Win32::Storage::FileSystem::MoveFileExW(
                 windows::core::PCWSTR(wide(&temporary.to_string_lossy()).as_ptr()),
@@ -197,7 +194,6 @@ fn epoch_ms() -> u64 {
         .unwrap_or_default()
         .as_millis() as u64
 }
-#[cfg(windows)]
 fn wide(value: &str) -> Vec<u16> {
     value.encode_utf16().chain(Some(0)).collect()
 }
@@ -209,7 +205,7 @@ pub(crate) fn web_link(value: &str) -> Option<tauri::Url> {
 fn duplicate(a: &TrayItem, b: &TrayItem) -> bool {
     if matches!(a.kind.as_str(), "file" | "folder") && matches!(b.kind.as_str(), "file" | "folder")
     {
-        if cfg!(windows) { a.value.eq_ignore_ascii_case(&b.value) } else { a.value == b.value }
+        a.value.eq_ignore_ascii_case(&b.value)
     } else {
         a.kind == b.kind && a.value == b.value
     }
@@ -355,7 +351,6 @@ pub fn tray_remove(
 pub fn tray_clear(app: AppHandle, store: State<'_, Store>) -> Result<TrayMutation, String> {
     store.mutate(&app, vec![], &[], true, 0)
 }
-#[cfg(windows)]
 #[tauri::command]
 pub fn tray_open(id: String, window: WebviewWindow, store: State<'_, Store>) -> Result<(), String> {
     let item = store.selected(&[id])?.remove(0);
@@ -385,7 +380,6 @@ pub fn tray_open(id: String, window: WebviewWindow, store: State<'_, Store>) -> 
         Ok(())
     }
 }
-#[cfg(windows)]
 #[tauri::command]
 pub fn tray_reveal(id: String, store: State<'_, Store>) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
@@ -402,9 +396,6 @@ pub fn tray_reveal(id: String, store: State<'_, Store>) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(windows)]
-use tauri::WebviewWindow;
-#[cfg(windows)]
 fn owner(window: &WebviewWindow) -> Result<windows::Win32::Foundation::HWND, String> {
     window
         .hwnd()
@@ -412,7 +403,6 @@ fn owner(window: &WebviewWindow) -> Result<windows::Win32::Foundation::HWND, Str
         .map_err(|e| e.to_string())
 }
 
-#[cfg(windows)]
 pub(crate) mod native {
     use super::*;
     use windows::{
@@ -665,7 +655,6 @@ pub(crate) mod native {
     }
 }
 
-#[cfg(windows)]
 #[tauri::command]
 pub async fn tray_copy(
     ids: Vec<String>,
@@ -680,7 +669,6 @@ pub async fn tray_copy(
     .await
     .map_err(|e| e.to_string())?
 }
-#[cfg(windows)]
 #[tauri::command]
 pub async fn tray_paste(app: AppHandle, window: WebviewWindow) -> Result<TrayMutation, String> {
     let hwnd = owner(&window)?.0 as usize;
@@ -696,7 +684,6 @@ pub async fn tray_paste(app: AppHandle, window: WebviewWindow) -> Result<TrayMut
     .await
     .map_err(|e| e.to_string())?
 }
-#[cfg(windows)]
 #[tauri::command]
 pub async fn tray_pick_files(
     app: AppHandle,
@@ -712,7 +699,6 @@ pub async fn tray_pick_files(
     .await
     .map_err(|e| e.to_string())?
 }
-#[cfg(windows)]
 #[tauri::command]
 pub async fn tray_start_drag(
     ids: Vec<String>,

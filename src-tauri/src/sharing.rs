@@ -26,8 +26,6 @@ const API: &str = "/api/localsend/v2";
 const FILE_LIMIT: usize = 128;
 const JSON_LIMIT: usize = 262_144;
 fn device_alias() -> String {
-    #[cfg(target_os = "linux")]
-    if let Ok(name) = std::fs::read_to_string("/proc/sys/kernel/hostname") { return name.trim().to_owned(); }
     std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Notch".into())
 }
 fn now_ms() -> u64 {
@@ -253,10 +251,7 @@ impl Identity {
             };
             let bytes = serde_json::to_vec(&disk).map_err(|e| e.to_string())?;
             use std::io::Write;
-            let mut options = std::fs::OpenOptions::new();
-            #[cfg(unix)]
-            std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-            let mut file = options
+            let mut file = std::fs::OpenOptions::new()
                 .write(true)
                 .create_new(true)
                 .open(&path)
@@ -277,7 +272,7 @@ impl Identity {
         DeviceInfo {
             alias: self.alias.clone(),
             version: "2.0".into(),
-            device_model: if cfg!(windows) { "Notch for Windows" } else { "Notch for Linux" }.into(),
+            device_model: "Notch for Windows".into(),
             device_type: "desktop".into(),
             fingerprint: self.fingerprint.clone(),
             port,
