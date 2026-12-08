@@ -1,6 +1,7 @@
 :root {
   --cover-accent: #fff;
   --muted: #b3b3b3;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -117,6 +118,7 @@ button:active:not(:disabled) { background: #262626; }
   color: #fff;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   padding: 12px;
+  overflow: hidden;
   opacity: 0;
   transform: translateY(-4px);
   visibility: hidden;
@@ -147,7 +149,7 @@ button:active:not(:disabled) { background: #262626; }
   color: #000;
 }
 
-.tab-content { height: 148px; }
+.tab-content { height: 148px; overflow: hidden; }
 
 .tab-panel { height: 100%; }
 .tab-panel[hidden] { display: none; }
@@ -244,13 +246,36 @@ button:active:not(:disabled) { background: #262626; }
   .panel { transition: none; }
 }
 
-/* Panel content: scrolls inside the 148px tab area instead of overflowing. */
-.tab-panel { overflow-y: auto; }
-#nook-panel { display: flex; flex-direction: column; gap: 10px; }
+/* Panel content: scrolls inside the 148px tab area instead of overflowing.
+   Scrollbar gelap dan tipis: WebView2 default-nya putih, itu yang bikin
+   tampilannya jelek di screenshot. */
+.tab-panel {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #444 #000;
+}
+.tab-panel::-webkit-scrollbar { width: 8px; }
+.tab-panel::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+.tab-panel::-webkit-scrollbar-track { background: transparent; }
+/* #nook-panel pakai ID, jadi display:flex-nya menang lawan
+   .tab-panel[hidden] dan Nook tidak pernah hilang saat pindah tab.
+   Hanya flex kalau tidak hidden. */
+#nook-panel:not([hidden]) { display: flex; flex-direction: column; gap: 10px; }
+#nook-panel[hidden] { display: none; }
 #nook-panel > div { flex: none; }
 
-/* Media: artwork left, text and controls right. */
-.notch-media-main { display: flex; gap: 12px; align-items: flex-start; }
+/* Media: artwork kiri, teks + seek + tombol di kolom kanan. Sebelumnya
+   .notch-media-main flex-row tanpa wrapper, jadi artwork, judul, lirik,
+   seek, dan semua tombol berjejer horizontal dan kepotong di tepi panel. */
+.notch-media-main {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+}
+.notch-media-main > * { min-width: 0; }
+.notch-media-artwork { grid-row: 1 / span 7; }
 .notch-media-artwork { width: 64px; height: 64px; border-radius: 8px; background: #1a1a1a; flex: none; }
 .notch-media-title { font-weight: 600; }
 .notch-media-artist, .notch-media-album { color: var(--muted); font-size: 12px; }
@@ -258,7 +283,7 @@ button:active:not(:disabled) { background: #262626; }
 .notch-media-seek { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .notch-media-seek input[type="range"] { flex: 1; accent-color: #fff; }
 .notch-media-time { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
-.notch-media-controls { display: flex; gap: 4px; margin-top: 6px; }
+.notch-media-controls { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
 .notch-media-btn { border: 1px solid #333; border-radius: 8px; padding: 4px 10px; }
 .notch-media-btn[aria-pressed="true"] { background: #fff; color: #000; }
 .notch-media-empty { color: var(--muted); padding: 16px 0; }
